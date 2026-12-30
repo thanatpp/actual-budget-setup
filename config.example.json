@@ -1,0 +1,6 @@
+{
+  "https": {
+    "key": "/data/your-host.your-tailnet.ts.net.key",
+    "cert": "/data/your-host.your-tailnet.ts.net.crt"
+  }
+}

@@ -1,0 +1,58 @@
+services:
+  actual_server:
+    image: docker.io/actualbudget/actual-server:26.11.0
+    container_name: actualbudget-server
+    ports:
+      - '5006:5006'
+    volumes:
+      - ./actual-data:/data
+    healthcheck:
+      test: ['CMD-SHELL', 'node src/scripts/health-check.js']
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    restart: unless-stopped
+    mem_limit: 512m
+    cpus: 0.5
+
+  actual-api:
+    image: jhonderson/actual-http-api:26.6.1
+    container_name: actual-api
+    depends_on:
+      - actual_server
+    volumes:
+      - './data:/data:rw'
+    ports:
+      - '5007:5007'
+    environment:
+      - 'ACTUAL_SERVER_URL=${ACTUAL_API_SERVER_URL:-http://actual_server:5006/}'
+      - 'ACTUAL_SERVER_PASSWORD=${ACTUAL_SERVER_PASSWORD:?ACTUAL_SERVER_PASSWORD is required}'
+      - 'API_KEY=${ACTUAL_API_KEY:?ACTUAL_API_KEY is required}'
+    restart: on-failure
+    mem_limit: 512m
+    cpus: 0.5
+
+  actualbudget-backup:
+    image: rodriguestiago0/actualbudget-backup:v1.0.8
+    container_name: actualbudget-backup
+    depends_on:
+      - actual_server
+    environment:
+      NODE_TLS_REJECT_UNAUTHORIZED: "${NODE_TLS_REJECT_UNAUTHORIZED:-0}"
+      NODE_EXTRA_CA_CERTS: "/certs/ca.crt"
+      ACTUAL_BUDGET_URL: "${ACTUAL_BUDGET_URL:-https://actual_server:5006}"
+      ACTUAL_BUDGET_PASSWORD: "${ACTUAL_SERVER_PASSWORD:?ACTUAL_SERVER_PASSWORD is required}"
+      ACTUAL_BUDGET_SYNC_ID: "${ACTUAL_BUDGET_SYNC_ID:?ACTUAL_BUDGET_SYNC_ID is required}"
+      RCLONE_GLOBAL_FLAG: "--config /config/rclone/rclone.conf"
+      RCLONE_REMOTE_NAME: "${RCLONE_REMOTE_NAME:-ActualBudgetBackup}"
+      RCLONE_REMOTE_DIR: "${RCLONE_REMOTE_DIR:-/actualbudget-backup}"
+      CRON: "${BACKUP_CRON:-0 3 * * *}"
+      BACKUP_KEEP_DAYS: "${BACKUP_KEEP_DAYS:-3}"
+      TIMEZONE: "${TIMEZONE:-Asia/Bangkok}"
+    volumes:
+      - ./actualbudget-rclone-data:/config
+      - ./actual-data/${TAILSCALE_DOMAIN:?TAILSCALE_DOMAIN is required}.crt:/certs/ca.crt:ro
+    restart: unless-stopped
+    mem_limit: 256m
+    cpus: 0.25

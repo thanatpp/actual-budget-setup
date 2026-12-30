@@ -1,0 +1,19 @@
+# Secrets & environment
+.env
+
+# Runtime data & state
+actual-data/
+data/
+actualbudget-rclone-data/
+
+# Certificates & keys
+*.crt
+*.key
+*.pem
+
+# Databases
+*.sqlite
+*.sqlite-journal
+
+# OS files
+.DS_Store

@@ -1,0 +1,8 @@
+# Copy to actualbudget-rclone-data/rclone/rclone.conf and fill in your S3-compatible provider settings
+[ActualBudgetBackup]
+type = s3
+provider = Other
+access_key_id = YOUR_ACCESS_KEY_ID
+secret_access_key = YOUR_SECRET_ACCESS_KEY
+endpoint = https://your-s3-endpoint.example.com
+acl = private
